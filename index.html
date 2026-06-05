@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App SOS Sono - Painel Completo</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Google Fonts para Design Premium -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .animate-float {
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes shred-strip-left {
+      0% { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
+      100% { transform: translateY(120px) translateX(-30px) rotate(-20deg) scale(0.6); opacity: 0; filter: blur(4px); }
+    }
+    @keyframes shred-strip-center {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(150px) scale(0.4); opacity: 0; filter: blur(4px); }
+    }
+    @keyframes shred-strip-right {
+      0% { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
+      100% { transform: translateY(120px) translateX(30px) rotate(20deg) scale(0.6); opacity: 0; filter: blur(4px); }
+    }
+    .shred-left {
+      animation: shred-strip-left 1.4s forwards cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .shred-center {
+      animation: shred-strip-center 1.4s forwards cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .shred-right {
+      animation: shred-strip-right 1.4s forwards cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen py-4 md:py-8 px-4 flex justify-center items-start transition-colors duration-1000" id="app-body">
+
+  <!-- Container Principal Montado pelo React -->
+  <div id="root" class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transition-colors duration-1000"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const Icons = {
+      ChevronRight: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      ),
+      ChevronLeft: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      ),
+      Sparkles: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+      ),
+      Activity: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      ),
+      Check: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      ),
+      Volume: ({ enabled }) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {enabled ? (
+            <>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </>
+          ) : (
+            <>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>
+            </>
+          )}
+        </svg>
+      ),
+      Info: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      ),
+      ShieldAlert: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12" y1="17" y2="17"/></svg>
+      ),
+      Wind: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2M12.59 9.59A2 2 0 1 1 14 13H2M15.59 14.59A2 2 0 1 1 17 18H2"/></svg>
+      ),
+      Headphones: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+      ),
+      History: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      ),
+      Moon: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      ),
+      Sun: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      ),
+      Lock: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      ),
+      Unlock: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+      ),
+      Trash: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+      ),
+      Thermometer: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+      ),
+      Flame: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+      ),
+      Safe: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M20 12h2"/><path d="M2 12h2"/></svg>
+      ),
+      Grid: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+      ),
+      ArrowRight: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      ),
+      Star: ({ filled }) => (
+        <svg className={filled ? "text-amber-450 fill-amber-400" : "text-slate-400"} xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      )
+    };
+
+    const WEEKLY_FRASES = {
+      0: "Prepare o seu terreno para a nova semana dormindo com o coração leve. A sua noite de sono é o seu ritual de renascimento.", 
+      1: "Sua semana começou, mas seu dia de trabalho já terminou. Entregue os planos de amanhã ao amanhã e dê ao seu corpo o repouso que ele merece hoje.", 
+      2: "O descanso não é um prêmio por produzir, é a fundação para a sua vitalidade. Silencie a mente e permita-se apenas ser.", 
+      3: "Metade da jornada vencida. Solte o controle das coisas que você não pode resolver agora e sinta o acolhimento do seu próprio repouso.", 
+      4: "Cada pensamento descarregado hoje é um espaço de paz que você abre para amanhã. O silêncio da noite é o seu maior aliado.", 
+      5: "O fim de semana se aproxima. Descarregue as tensões acumuladas nos ombros e deixe que o relaxamento profundo assuma o controle.", 
+      6: "Sua mente não precisa produzir nada nas próximas horas. Sinta o frescor do deitar no deitar presente e deixe o corpo descansar profundamente." 
+    };
+
+    const RESPIRATION_PROTOCOLS = [
+      {
+        id: '3x6',
+        name: 'Ancoragem Parassimpática 3x6',
+        description: 'Ideal para desacelerar o coração acelerado e induzir o sono de ondas lentas de forma rápida.',
+        benefit: 'Ativação mecânica do nervo vago e redução do ritmo cardíaco.',
+        cycles: 10,
+        phases: [
+          { name: 'Inspira', duration: 3, action: 'expand', description: 'Inspire suavemente pelo nariz expandindo o abdômen' },
+          { name: 'Solta', duration: 6, action: 'contract', description: 'Solte o ar bem devagar pelo nariz' }
+        ]
+      },
+      {
+        id: '4x8',
+        name: 'Freio do Cortisol 4x8',
+        description: 'Perfeita para quando a cabeça deita cheia de preocupações e o cérebro se recusa a desligar.',
+        benefit: 'Exalação prolongada que atua como freio biológico do cortisol.',
+        cycles: 8,
+        phases: [
+          { name: 'Inspira', duration: 4, action: 'expand', description: 'Inspire lentamente pelo nariz' },
+          { name: 'Solta', duration: 8, action: 'contract', description: 'Solte o ar de forma controlada pelo nariz' }
+        ]
+      },
+      {
+        id: '478',
+        name: 'Alívio Rápido 4-7-8',
+        description: 'Indicada para momentos de alta tensão no peito ou quando desperta suando às 3h da manhã.',
+        benefit: 'Satura as células de oxigênio e desativa os gatilhos agudos de alerta.',
+        cycles: 6,
+        phases: [
+          { name: 'Inspira', duration: 4, action: 'expand', description: 'Inspire silenciosamente pelo nariz' },
+          { name: 'Segure o Ar', duration: 7, action: 'hold', description: 'Mantenha o ar nos pulmões com o peito relaxado' },
+          { name: 'Solta', duration: 8, action: 'contract', description: 'Expulse todo o ar pela boca fazendo som de sopro suave' }
+        ]
+      },
+      {
+        id: 'suspiro',
+        name: 'Suspiro Fisiológico',
+        description: 'O comando mais rápido conhecido pela ciência para cortar crises de picos ansiosos e palpitações.',
+        benefit: 'Colapso imediato do estresse do dia através de duas inspirações consecutivas.',
+        cycles: 5,
+        phases: [
+          { name: 'Inspira Longo', duration: 3, action: 'expand', description: 'Puxe o ar profundamente pelo nariz' },
+          { name: 'Inspira Curto', duration: 1, action: 'expand-extra', description: 'Faça um segundo puxão rápido pelo nariz' },
+          { name: 'Solta', duration: 6, action: 'contract', description: 'Solte todo o ar relaxadamente pela boca aberta' }
+        ]
+      },
+      {
+        id: 'despertar',
+        name: 'Despertar Energético',
+        description: 'Para ser feita ainda deitada, logo ao acordar, para limpar a névoa mental e fadiga típica de noites mal dormidas.',
+        benefit: 'Injeção de oxigênio celular puro para despertar com foco e energia.',
+        cycles: 6,
+        phases: [
+          { name: 'Inspira', duration: 4, action: 'expand', description: 'Inspire enchendo o abdômen' },
+          { name: 'Segure Cheio', duration: 4, action: 'hold', description: 'Prenda o ar com os pulmões cheios' },
+          { name: 'Solta', duration: 4, action: 'contract', description: 'Expire liberando o ar de uma vez' },
+          { name: 'Segure Vazio', duration: 4, action: 'hold-empty', description: 'Aguarde com os pulmões vazios antes de recomeçar' }
+        ]
+      }
+    ];
+
+    function App() {
+      const [activeView, setActiveView] = useState('dashboard'); 
+      const [isDarkModeActive, setIsDarkModeActive] = useState(false);
+      const [showVideo, setShowVideo] = useState(false);
+      const [soundEnabled, setSoundEnabled] = useState(false);
+
+      const audioCtxRef = useRef(null);
+      const backgroundSynthRef = useRef(null);
+      const backgroundGainRef = useRef(null);
+
+      const [stats, setStats] = useState({ rituais: 0, treinos: 0, triturados: 0, eficiencias: [], estrelas: 0 });
+
+      const loadUnifiedStats = () => {
+        const histRitual = JSON.parse(localStorage.getItem('pm_ritual_history') || '[]');
+        const histCoach = JSON.parse(localStorage.getItem('pm_coach_history') || '[]');
+        const histTriturador = JSON.parse(localStorage.getItem('pm_trit_history_v2') || '[]');
+        const histSleep = JSON.parse(localStorage.getItem('pm_sleep_history') || '[]');
+        const histKids = JSON.parse(localStorage.getItem('pm_kids_history') || '[]');
+
+        const totalTriturador = histTriturador.reduce((acc, curr) => acc + (curr.shreddedCount || 0), 0);
+        const eficiencias = histSleep.map(item => item.efficiency || 0);
+
+        setStats({
+          rituais: histRitual.length,
+          treinos: histCoach.length,
+          triturados: totalTriturador,
+          eficiencias: eficiencias,
+          estrelas: histKids.length
+        });
+      };
+
+      useEffect(() => {
+        loadUnifiedStats();
+      }, [activeView]);
+
+      const initAudioEngine = () => {
+        try {
+          if (!audioCtxRef.current) {
+            audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          const ctx = audioCtxRef.current;
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+
+          if (!backgroundSynthRef.current) {
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(108, ctx.currentTime); 
+            
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(216, ctx.currentTime); 
+
+            gainNode.gain.setValueAtTime(0.0, ctx.currentTime);
+            gainNode.connect(ctx.destination);
+
+            osc1.connect(gainNode);
+            osc2.connect(gainNode);
+
+            osc1.start();
+            osc2.start();
+
+            backgroundSynthRef.current = { osc1, osc2 };
+            backgroundGainRef.current = gainNode;
+          }
+
+          if (soundEnabled) {
+            backgroundGainRef.current.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 1.5);
+          } else {
+            backgroundGainRef.current.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.5);
+          }
+        } catch (e) {
+          console.log("AudioContext bloqueado.");
+        }
+      };
+
+      const playGuidedTone = (freq, duration) => {
+        if (!soundEnabled || !audioCtxRef.current) return;
+        try {
+          const ctx = audioCtxRef.current;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+          gain.gain.setValueAtTime(0.35, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) {
+          console.log("Erro no sintetizador de áudio.");
+        }
+      };
+
+      const stopAudioEngine = () => {
+        if (backgroundGainRef.current && audioCtxRef.current) {
+          backgroundGainRef.current.gain.setValueAtTime(0, audioCtxRef.current.currentTime);
+        }
+      };
+
+      const toggleDarkMode = () => {
+        setIsDarkModeActive(!isDarkModeActive);
+        const body = document.getElementById('app-body');
+        if (!isDarkModeActive) {
+          body.classList.remove('bg-slate-50');
+          body.classList.add('bg-slate-950');
+        } else {
+          body.classList.remove('bg-slate-950');
+          body.classList.add('bg-slate-50');
+        }
+      };
+
+      const resetAllData = () => {
+        localStorage.removeItem('pm_ritual_history');
+        localStorage.removeItem('pm_coach_history');
+        localStorage.removeItem('pm_trit_history_v2');
+        localStorage.removeItem('pm_sleep_history');
+        localStorage.removeItem('pm_termo_history');
+        localStorage.removeItem('pm_trit_thoughts');
+        localStorage.removeItem('pm_trit_safe');
+        localStorage.removeItem('pm_kids_history');
+        loadUnifiedStats();
+      };
+
+      const currentDayIndex = new Date().getDay();
+      const dailyPhrase = WEEKLY_FRASES[currentDayIndex] || WEEKLY_FRASES[1];
+
+      return (
+        <div className={`w-full flex flex-col relative rounded-3xl overflow-hidden border transition-colors duration-1000 ${
+          isDarkModeActive 
+            ? 'bg-slate-900 border-slate-800 text-slate-100' 
+            : 'bg-white border-slate-100 text-slate-900'
+        }`}>
+          
+          <div className="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-950 text-white p-6 border-b border-indigo-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="p-1 bg-indigo-600 rounded-lg text-white"><Icons.Moon /></span>
+                <h1 className="text-xl font-extrabold tracking-tight">SOS Sono</h1>
+              </div>
+              <p className="text-[10px] text-indigo-300 font-bold uppercase tracking-wider mt-0.5">
+                Plataforma Unificada • Suíte de Apps
+              </p>
+            </div>
+            {activeView !== 'dashboard' ? (
+              <button
+                onClick={() => {
+                  stopAudioEngine();
+                  setActiveView('dashboard');
+                }}
+                className="bg-indigo-50/15 border border-indigo-50/30 hover:bg-indigo-50/25 text-white text-[10px] px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all"
+              >
+                <Icons.ChevronLeft />
+                Painel Geral
+              </button>
+            ) : (
+              <div className="bg-emerald-50/15 border border-emerald-50/30 text-emerald-300 text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider flex items-center gap-1.5 self-start sm:self-auto">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                Estabilidade Fisiológica Ativa
+              </div>
+            )}
+          </div>
+
+          <div className="p-5 md:p-8 space-y-6">
+
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+              <button 
+                onClick={() => setShowVideo(!showVideo)}
+                type="button"
+                className="w-full p-4 flex items-center justify-between hover:bg-slate-50 transition-colors"
+              >
+                <div className="flex items-center gap-3 text-left text-slate-900">
+                  <div className="p-2 bg-indigo-600 text-white rounded-xl shadow-sm animate-pulse">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold">A Chave para Desligar a Mente</h4>
+                    <p className="text-[10px] text-slate-500">Orientação Biológica com o Psicólogo Adilson (1 min)</p>
+                  </div>
+                </div>
+                <span className="text-xs text-indigo-600 font-bold flex items-center gap-1">
+                  {showVideo ? 'Fechar' : 'Assistir'}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={`transform transition-transform ${showVideo ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </button>
+
+              {showVideo && (
+                <div className="p-4 border-t border-slate-100 bg-slate-950">
+                  <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-inner">
+                    <iframe 
+                      className="absolute inset-0 w-full h-full border-0" 
+                      src="https://www.youtube.com/embed/B2w9LBJZnCg" 
+                      title="Vídeo Informativo - Protocolo Desliga Mente"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                      allowFullScreen
+                    ></iframe>
+                  </div>
+                  <p className="text-[9px] text-slate-400 mt-2 text-center italic">
+                    Vídeo de orientação biológica com o Psicólogo Adilson Cardoso de Oliveira.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {}
+            {activeView === 'dashboard' && (
+              <div className="space-y-6 animate-fade-in">
+                
+                <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-slate-900 space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1.5">
+                    <Icons.Sparkles />
+                    Sua Suíte de Sono Ativa
+                  </h3>
+                  <p className="text-xs leading-relaxed">
+                    Boas-vindas à sua central de regulação e higiene mental para pessoas 40+. Desenvolvida de forma científica, livre de pílulas e tarjas pretas. Selecione o aplicativo correspondente à sua necessidade de hoje abaixo:
+                  </p>
+                </div>
+
+                <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-slate-900">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5 mb-4">
+                    <Icons.History />
+                    Painel de Progresso Consolidado (Sua Quinzena)
+                  </h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl text-center">
+                      <span className="text-[9px] text-slate-500 font-bold uppercase">Rituais Completos</span>
+                      <p className="text-xl font-black text-slate-800 mt-1">{stats.rituais}</p>
+                    </div>
+                    <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl text-center">
+                      <span className="text-[9px] text-slate-500 font-bold uppercase">Exercícios de Respiração</span>
+                      <p className="text-xl font-black text-slate-800 mt-1">{stats.treinos}</p>
+                    </div>
+                    <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl text-center">
+                      <span className="text-[9px] text-slate-500 font-bold uppercase">Cargas Trituradas</span>
+                      <p className="text-xl font-black text-orange-600 mt-1">{stats.triturados}</p>
+                    </div>
+                    <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl text-center">
+                      <span className="text-[9px] text-slate-500 font-bold uppercase">Estrelas Kids ⭐</span>
+                      <p className="text-xl font-black text-amber-500 mt-1">{stats.estrelas}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                    Escolha o aplicativo desejado:
+                  </span>
+                  
+                  <div className="grid grid-cols-1 gap-3.5">
+                    
+                    {/* APP 1: PAINEL DESLIGA MENTE */}
+                    <button
+                      onClick={() => setActiveView('painel')}
+                      className="w-full p-4 bg-white border border-slate-200 hover:border-indigo-500 rounded-2xl text-left transition-all hover:scale-[1.01] flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                    >
+                      <div className="space-y-1 pr-2">
+                        <div className="flex items-center gap-2">
+                          <span className="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg"><Icons.Grid /></span>
+                          <h4 className="text-xs font-bold text-slate-900 group-hover:text-indigo-600">
+                            1. Painel Desliga Mente (O Ritual de Descompressão)
+                          </h4>
+                        </div>
+                        <p className="text-[10px] text-slate-500 leading-relaxed mt-1">
+                          A rotina noturna de 4 etapas para diminuir luzes, esvaziar preocupações e regular seu sono profundo.
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-xl flex items-center gap-1 group-hover:bg-indigo-100">
+                        Abrir App
+                        <Icons.ArrowRight />
+                      </span>
+                    </button>
+
+                    {/* APP 2: TERMOSTATO BIOLÓGICO */}
+                    <button
+                      onClick={() => setActiveView('termostato')}
+                      className="w-full p-4 bg-white border border-slate-200 hover:border-cyan-500 rounded-2xl text-left transition-all hover:scale-[1.01] flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                    >
+                      <div className="space-y-1 pr-2">
+                        <div className="flex items-center gap-2">
+                          <span className="p-1.5 bg-cyan-50 text-cyan-600 rounded-lg"><Icons.Thermometer /></span>
+                          <h4 className="text-xs font-bold text-slate-900 group-hover:text-cyan-600">
+                            2. Termostato Biológico 40+
+                          </h4>
+                        </div>
+                        <p className="text-[10px] text-slate-500 leading-relaxed mt-1">
+                          SOS para despertares noturnos. Resfrie o hipotálamo com checklist físico e respiração 4x8.
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-cyan-600 bg-cyan-50 px-3 py-1.5 rounded-xl flex items-center gap-1 group-hover:bg-cyan-100">
+                        Abrir App
+                        <Icons.ArrowRight />
+                      </span>
+                    </button>
+
+                    {/* APP 3: BREATHWORK COACH */}
+                    <button
+                      onClick={() => setActiveView('coach')}
+                      className="w-full p-4 bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all hover:scale-[1.01] flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                    >
+                      <div className="space-y-1 pr-2">
+                        <div className="flex items-center gap-2">
+                          <span className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg"><Icons.Wind /></span>
+                          <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-600">
+                            3. Breathwork Coach SOS Sono
+                          </h4>
+                        </div>
+                        <p className="text-[10px] text-slate-500 leading-relaxed mt-1">
+                          Treinador com os 5 protocolos de respiração do seu livro e assistente contínuo de piano.
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-xl flex items-center gap-1 group-hover:bg-emerald-100">
+                        Abrir App
+                        <Icons.ArrowRight />
+                      </span>
+                    </button>
+
+                    {/* APP 4: CALCULADORA DE DÉBITO DE SONO */}
+                    <button
+                      onClick={() => setActiveView('calculadora')}
+                      className="w-full p-4 bg-white border border-slate-200 hover:border-indigo-500 rounded-2xl text-left transition-all hover:scale-[1.01] flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                    >
+                      <div className="space-y-1 pr-2">
+                        <div className="flex items-center gap-2">
+                          <span className="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg"><Icons.Activity /></span>
+                          <h4 className="text-xs font-bold text-slate-900 group-hover:text-indigo-600">
+                            4. Calculadora de Débito & Perfil
+                          </h4>
+                        </div>
+                        <p className="text-[10px] text-slate-500 leading-relaxed mt-1">
+                          Aferidor de eficiência biológica. Calcule o seu cortisol e o débito real acumulado na semana.
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-xl flex items-center gap-1 group-hover:bg-indigo-100">
+                        Abrir App
+                        <Icons.ArrowRight />
+                      </span>
+                    </button>
+
+                    {/* APP 5: TRITURADOR DE CARGA MENTAL */}
+                    <button
+                      onClick={() => setActiveView('triturador')}
+                      className="w-full p-4 bg-white border border-slate-200 hover:border-orange-500 rounded-2xl text-left transition-all hover:scale-[1.01] flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                    >
+                      <div className="space-y-1 pr-2">
+                        <div className="flex items-center gap-2">
+                          <span className="p-1.5 bg-orange-50 text-orange-600 rounded-lg"><Icons.Flame /></span>
+                          <h4 className="text-xs font-bold text-slate-900 group-hover:text-orange-600">
+                            5. O Triturador de Carga Mental
+                          </h4>
+                        </div>
+                        <p className="text-[10px] text-slate-500 leading-relaxed mt-1">
+                          Higiene mental do descarrego escrito. Tritura preocupações e tranca as suas tarefas no cofre.
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-orange-600 bg-orange-50 px-3 py-1.5 rounded-xl flex items-center gap-1 group-hover:bg-orange-100">
+                        Abrir App
+                        <Icons.ArrowRight />
+                      </span>
+                    </button>
+
+                    {/* APP 6: SOS SONO KIDS */}
+                    <button
+                      onClick={() => setActiveView('kids')}
+                      className="w-full p-4 bg-white border border-slate-200 hover:border-amber-500 rounded-2xl text-left transition-all hover:scale-[1.01] flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                    >
+                      <div className="space-y-1 pr-2">
+                        <div className="flex items-center gap-2">
+                          <span className="p-1.5 bg-amber-50 text-amber-500 rounded-lg">⭐</span>
+                          <h4 className="text-xs font-bold text-slate-900 group-hover:text-amber-500">
+                            6. SOS Sono Kids (A Estrela da Coragem)
+                          </h4>
+                        </div>
+                        <p className="text-[10px] text-slate-500 leading-relaxed mt-1">
+                          Prática respiratória 2x4 lúdica, intuitiva com cromoterapia e sons de ninar para conter os despertares agitados e a agitação noturna infantil.
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1.5 rounded-xl flex items-center gap-1 group-hover:bg-amber-100">
+                        Abrir App
+                        <Icons.ArrowRight />
+                      </span>
+                    </button>
+
+                  </div>
+                </div>
+
+                <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 mt-2">
+                  <span>Plataforma Sincronizada localmente</span>
+                  <button 
+                    onClick={() => {
+                      if (window.confirm("Você tem certeza de que deseja resetar todo o histórico salvo na central?")) {
+                        resetAllData();
+                      }
+                    }}
+                    className="text-red-500 hover:underline uppercase tracking-wider"
+                  >
+                    Resetar Todos os Dados
+                  </button>
+                </div>
+
+              </div>
+            )}
+
+            {/* VEICULAÇÃO DOS COMPONENTES APÓS SELEÇÃO */}
+            {activeView === 'painel' && (
+              <PainelDesligaMenteView 
+                isDarkModeActive={isDarkModeActive} 
+                toggleDarkMode={toggleDarkMode} 
+                initAudioEngine={initAudioEngine} 
+                playGuidedTone={playGuidedTone} 
+                stopAudioEngine={stopAudioEngine} 
+                soundEnabled={soundEnabled} 
+                setSoundEnabled={setSoundEnabled} 
+                currentDayIndex={currentDayIndex} 
+                dailyPhrase={dailyPhrase} 
+              />
+            )}
+
+            {activeView === 'termostato' && (
+              <TermostatoBiologicoView 
+                initAudioEngine={initAudioEngine} 
+                playGuidedTone={playGuidedTone} 
+                stopAudioEngine={stopAudioEngine} 
+                soundEnabled={soundEnabled} 
+                setSoundEnabled={setSoundEnabled} 
+                currentDayIndex={currentDayIndex} 
+                dailyPhrase={dailyPhrase} 
+              />
+            )}
+
+            {activeView === 'coach' && (
+              <BreathworkCoachView 
+                initAudioEngine={initAudioEngine} 
+                playGuidedTone={playGuidedTone} 
+                stopAudioEngine={stopAudioEngine} 
+                soundEnabled={soundEnabled} 
+                setSoundEnabled={setSoundEnabled} 
+                currentDayIndex={currentDayIndex} 
+                dailyPhrase={dailyPhrase} 
+              />
+            )}
+
+            {activeView === 'calculadora' && (
+              <CalculadoraSleepView 
+                initAudioEngine={initAudioEngine} 
+                playGuidedTone={playGuidedTone} 
+                stopAudioEngine={stopAudioEngine} 
+                soundEnabled={soundEnabled} 
+                setSoundEnabled={setSoundEnabled} 
+                currentDayIndex={currentDayIndex} 
+                dailyPhrase={dailyPhrase} 
+              />
+            )}
+
+            {activeView === 'triturador' && (
+              <TrituradorMentalView 
+                initAudioEngine={initAudioEngine} 
+                playGuidedTone={playGuidedTone} 
+                stopAudioEngine={stopAudioEngine} 
+                soundEnabled={soundEnabled} 
+                setSoundEnabled={setSoundEnabled} 
+                currentDayIndex={currentDayIndex} 
+                dailyPhrase={dailyPhrase} 
+              />
+            )}
+
+            {activeView === 'kids' && (
+              <KidsView 
+                initAudioEngine={initAudioEngine} 
+                playGuidedTone={playGuidedTone} 
+                stopAudioEngine={stopAudioEngine} 
+                soundEnabled={soundEnabled} 
+                setSoundEnabled={setSoundEnabled} 
+                currentDayIndex={currentDayIndex} 
+                dailyPhrase={dailyPhrase} 
+              />
+            )}
+
+            <div className="mt-6 p-5 bg-white border border-slate-200 rounded-2xl text-[10px] text-slate-800 leading-relaxed space-y-2 shadow-sm">
+              <p className="font-extrabold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                <Icons.ShieldAlert />
+                Aviso de Utilidade e Ética Profissional
+              </p>
+              <p>
+                Este aplicativo é uma ferramenta interativa e de caráter puramente educativo para fomento da higiene mental, descompressão e regulação biológica do sono. Este diagnóstico preliminar e os exercícios respiratórios propostos não configuram, substituem ou revogam o diagnóstico clínico, a avaliação laboratorial ou o acompanhamento médico, psiquiátrico ou psicoterapêutico especializado de caráter individual.
+              </p>
+            </div>
+
+          </div>
+
+          <div className="bg-slate-950 p-4 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-center gap-2 text-[9px] text-slate-450 font-bold">
+            <span>© Protocolo Desliga Mente - Todos os direitos reservados.</span>
+            <span>Estabilidade Fisiológica Ativa • Psicólogo Adilson Cardoso de Oliveira • CRP 06/95868</span>
+          </div>
+
+        </div>
+      );
+    }
+
+    /* ========================================================== */
+    /* MINI-APP 1: PAINEL DESLIGA MENTE COMPONENT                 */
+    /* ========================================================== */
+    function PainelDesligaMenteView({ isDarkModeActive, toggleDarkMode, initAudioEngine, playGuidedTone, stopAudioEngine, soundEnabled, setSoundEnabled, dailyPhrase }) {
+      const [step, setStep] = useState(1);
+      const [thermalChecked, setThermalChecked] = useState(false);
+      const [worryInput, setWorryInput] = useState('');
+      const [isShredding, setIsShredding] = useState(false);
+      const [shreddedText, setShreddedText] = useState('');
+      
+      const [breathePhase, setBreathePhase] = useState('Inspira');
+      const [breatheSeconds, setBreatheSeconds] = useState(3);
+      const [breatheCycles, setBreatheCycles] = useState(0);
+      const maxCycles = 10;
+      const [history, setHistory] = useState([]);
+
+      useEffect(() => {
+        setHistory(JSON.parse(localStorage.getItem('pm_ritual_history') || '[]'));
+      }, []);
+
+      const startShreddingProcess = () => {
+        if (!worryInput.trim()) return;
+        setShreddedText(worryInput);
+        setIsShredding(true);
+        playGuidedTone(180, 0.4);
+
+        setTimeout(() => {
+          setIsShredding(false);
+          setWorryInput('');
+          setShreddedText('');
+          setStep(4);
+          setBreathePhase('Inspira');
+          setBreatheSeconds(3);
+          setBreatheCycles(0);
+        }, 1500);
+      };
+
+      useEffect(() => {
+        let timer = null;
+        if (step === 4 && breatheCycles < maxCycles) {
+          timer = setInterval(() => {
+            setBreatheSeconds((prev) => {
+              if (prev === 1) {
+                if (breathePhase === 'Inspira') {
+                  setBreathePhase('Solta');
+                  playGuidedTone(180, 0.6);
+                  return 6;
+                } else {
+                  setBreathePhase('Inspira');
+                  setBreatheCycles(c => c + 1);
+                  playGuidedTone(350, 0.6);
+                  return 3;
+                }
+              }
+              return prev - 1;
+            });
+          }, 1000);
+        } else if (step === 4 && breatheCycles >= maxCycles) {
+          finishRitual();
+        }
+        return () => clearInterval(timer);
+      }, [step, breathePhase, breatheCycles, soundEnabled]);
+
+      const finishRitual = () => {
+        stopAudioEngine();
+        const newRecord = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString('pt-BR'),
+          time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          status: 'Completo'
+        };
+        const updated = [newRecord, ...history].slice(0, 14);
+        setHistory(updated);
+        localStorage.setItem('pm_ritual_history', JSON.stringify(updated));
+        setStep(5);
+      };
+
+      return (
+        <div className="space-y-6 animate-fade-in text-slate-900">
+          <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm text-xs space-y-1">
+            <h3 className="font-extrabold uppercase tracking-wider text-indigo-600">1. Painel Desliga Mente</h3>
+            <p className="text-slate-600">Ritual coordenado de 4 etapas para desligar o acelerador do seu sistema nervoso.</p>
+          </div>
+
+          {step <= 4 && (
+            <div className="flex justify-between items-center bg-slate-100 p-2 rounded-xl">
+              {[1, 2, 3, 4].map(s => (
+                <div key={s} className={`flex-1 text-center text-[10px] font-bold ${step === s ? 'text-indigo-600' : 'text-slate-400'}`}>
+                  Etapa {s}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {step === 1 && (
+            <div className="space-y-4 text-center py-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <h4 className="text-sm font-extrabold">Sinalização Luminosa</h4>
+              <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
+                A luz azul impede a síntese de melatonina. Clique abaixo para ativar o modo de penumbra no aplicativo.
+              </p>
+              <button
+                onClick={toggleDarkMode}
+                className="mx-auto py-2.5 px-6 bg-slate-900 text-white rounded-xl text-xs font-bold flex items-center gap-2"
+              >
+                {isDarkModeActive ? 'Modo Noturno Ativo' : 'Ativar Modo Noturno'}
+                <Icons.Moon />
+              </button>
+              <button
+                onClick={() => setStep(2)}
+                disabled={!isDarkModeActive}
+                className={`w-full py-3 rounded-xl font-bold text-xs transition-all ${isDarkModeActive ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-450 cursor-not-allowed'}`}
+              >
+                Avançar para Etapa Térmica
+              </button>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4 text-center py-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <h4 className="text-sm font-extrabold">Resfriamento Fisiológico</h4>
+              <p className="text-xs text-slate-600 max-w-sm mx-auto">
+                Seu corpo precisa reduzir 1°C para adormecer. Um banho morno ajuda a dissipar o calor periférico.
+              </p>
+              <button
+                onClick={() => setThermalChecked(!thermalChecked)}
+                className={`w-full p-4 rounded-xl text-left border flex items-center gap-3 ${thermalChecked ? 'bg-slate-50 border-indigo-400' : 'bg-white border-slate-200'}`}
+              >
+                <div className={`w-5 h-5 rounded border flex items-center justify-center ${thermalChecked ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-300'}`}>
+                  {thermalChecked && <Icons.Check />}
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-900">Preparei o ambiente térmico</p>
+                  <p className="text-[10px] text-slate-500">Quarto arejado e dissipação térmica ativada.</p>
+                </div>
+              </button>
+              <button
+                onClick={() => setStep(3)}
+                disabled={!thermalChecked}
+                className={`w-full py-3 rounded-xl font-bold text-xs transition-all ${thermalChecked ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-450 cursor-not-allowed'}`}
+              >
+                Avançar para Esvaziamento
+              </button>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <h4 className="text-sm font-extrabold text-center">Descarrego Escrito Noturno</h4>
+              <p className="text-xs text-slate-600 text-center max-w-sm mx-auto">
+                Descarregue suas preocupações ativas. Nós vamos triturá-las visualmente para sinalizar descanso ao cérebro.
+              </p>
+              <textarea
+                value={worryInput}
+                onChange={e => setWorryInput(e.target.value)}
+                placeholder="Ex: Tarefas inacabadas, cobranças, o que ficou na cabeça..."
+                rows="3"
+                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              {isShredding && (
+                <div className="h-16 bg-slate-950 rounded-xl flex flex-col justify-center items-center overflow-hidden p-3 text-[9px] text-orange-400 font-bold">
+                  <div className="shred-left truncate">{shreddedText}</div>
+                  <div className="shred-right truncate">{shreddedText}</div>
+                </div>
+              )}
+              <button
+                onClick={startShreddingProcess}
+                disabled={!worryInput.trim() || isShredding}
+                className="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold text-xs hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-450"
+              >
+                Triturar Carga Mental & Avançar
+              </button>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-6 text-center bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <h4 className="text-sm font-extrabold">Respiração de Ativação Parassimpática 3x6</h4>
+              
+              <div className="relative flex items-center justify-center w-40 h-40 mx-auto">
+                <div className={`absolute inset-0 rounded-full transition-all duration-[3000ms] ${breathePhase === 'Inspira' ? 'bg-indigo-500/10 scale-110' : 'bg-indigo-300/5 scale-95'}`}></div>
+                <div className={`w-28 h-28 rounded-full flex flex-col items-center justify-center text-white transition-all duration-[3000ms] ${breathePhase === 'Inspira' ? 'bg-gradient-to-tr from-slate-950 to-indigo-900 scale-105 shadow-md' : 'bg-gradient-to-tr from-indigo-600 to-indigo-400 scale-95 shadow-none'}`}>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-200">{breathePhase}</span>
+                  <span className="text-3xl font-black mt-1">{breatheSeconds}s</span>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl max-w-xs mx-auto flex items-center justify-between">
+                <span className="text-[10px] text-slate-500">Sons Atmosféricos</span>
+                <button
+                  onClick={() => {
+                    setSoundEnabled(!soundEnabled);
+                    if (!soundEnabled) {
+                      setTimeout(() => { initAudioEngine(); playGuidedTone(350, 0.15); }, 50);
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[9px] font-bold flex items-center gap-1.5 ${soundEnabled ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
+                >
+                  <Icons.Volume enabled={soundEnabled} />
+                  {soundEnabled ? 'Ligado' : 'Desligado'}
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400 flex items-center justify-center gap-1.5"><Icons.Headphones /> Usar fones de ouvidos para ter uma melhor experiência.</p>
+
+              <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div className="bg-indigo-600 h-full transition-all" style={{ width: `${(breatheCycles / maxCycles) * 100}%` }}></div>
+              </div>
+            </div>
+          )}
+
+          {step === 5 && (
+            <div className="space-y-4 text-center py-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <div className="w-12 h-12 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+                <Icons.Check />
+              </div>
+              <h4 className="text-sm font-extrabold">Ritual Concluído!</h4>
+              <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                Você enviou sinais definitivos de relaxamento para o hipotálamo. Agora, apague as telas e descanse.
+              </p>
+              
+              <div className="border-l-4 border-indigo-500 bg-indigo-50/40 p-4 rounded-r-xl text-left">
+                <p className="text-xs italic text-indigo-950">"{dailyPhrase}"</p>
+                <p className="text-[9px] text-indigo-500 font-bold mt-1 uppercase">— Psicólogo Adilson Cardoso de Oliveira • CRP 06/95868</p>
+              </div>
+
+              <button
+                onClick={() => setStep(1)}
+                className="w-full py-3 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700"
+              >
+                Fazer de Novo
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ========================================================== */
+    /* MINI-APP 2: TERMOSTATO BIOLOGICO COMPONENT                 */
+    /* ========================================================== */
+    function TermostatoBiologicoView({ initAudioEngine, playGuidedTone, stopAudioEngine, soundEnabled, setSoundEnabled, dailyPhrase }) {
+      const [step, setStep] = useState('welcome');
+      const [currentTemp, setCurrentTemp] = useState(38.5);
+      const [tasks, setTasks] = useState([
+        { id: 1, label: 'Lavar os pulsos e a nuca em água fria abundante', desc: 'Resfria as artérias principais rapidamente.', coolingVal: 0.7, checked: false },
+        { id: 2, label: 'Beber um copo pequeno de água fresca', desc: 'Resfria o núcleo do organismo internamente.', coolingVal: 0.6, checked: false },
+        { id: 3, label: 'Ventilar o quarto ou usar roupas de cama leves', desc: 'Facilita a dissipação térmica da pele.', coolingVal: 0.7, checked: false }
+      ]);
+
+      const [breathePhase, setBreathePhase] = useState('Inspira');
+      const [breatheSeconds, setBreatheSeconds] = useState(4);
+      const [breatheCycles, setBreatheCycles] = useState(0);
+      const maxCycles = 10;
+      const [history, setHistory] = useState([]);
+
+      useEffect(() => {
+        setHistory(JSON.parse(localStorage.getItem('pm_termo_history') || '[]'));
+      }, []);
+
+      const toggleTask = (id) => {
+        const updated = tasks.map(t => t.id === id ? { ...t, checked: !t.checked } : t);
+        let tempReduction = 0;
+        updated.forEach(t => { if (t.checked) tempReduction += t.coolingVal; });
+        const finalTemp = Math.max(36.5, parseFloat((38.5 - tempReduction).toFixed(1)));
+        setTasks(updated);
+        setCurrentTemp(finalTemp);
+      };
+
+      useEffect(() => {
+        let timer = null;
+        if (step === 'breathing' && breatheCycles < maxCycles) {
+          timer = setInterval(() => {
+            setBreatheSeconds((prev) => {
+              if (prev === 1) {
+                if (breathePhase === 'Inspira') {
+                  setBreathePhase('Solta');
+                  playGuidedTone(180, 0.6);
+                  return 8;
+                } else {
+                  setBreathePhase('Inspira');
+                  setBreatheCycles(c => c + 1);
+                  playGuidedTone(350, 0.6);
+                  return 4;
+                }
+              }
+              return prev - 1;
+            });
+          }, 1000);
+        } else if (step === 'breathing' && breatheCycles >= maxCycles) {
+          finishSimulation();
+        }
+        return () => clearInterval(timer);
+      }, [step, breathePhase, breatheCycles, soundEnabled]);
+
+      const finishSimulation = () => {
+        stopAudioEngine();
+        const newRecord = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString('pt-BR'),
+          initialTemp: 38.5,
+          finalTemp: currentTemp,
+          overcome: currentTemp === 36.5 ? 'Completo' : 'Parcial'
+        };
+        const updated = [newRecord, ...history].slice(0, 14);
+        setHistory(updated);
+        localStorage.setItem('pm_termo_history', JSON.stringify(updated));
+        setStep('complete');
+      };
+
+      return (
+        <div className="space-y-6 animate-fade-in text-slate-900">
+          <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm text-xs space-y-1">
+            <h3 className="font-extrabold uppercase tracking-wider text-cyan-600">2. Termostato Biológico 40+</h3>
+            <p className="text-slate-600">SOS para despertares térmicos e hormonais durante a madrugada.</p>
+          </div>
+
+          {step === 'welcome' && (
+            <div className="space-y-4 text-center py-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <div className="w-12 h-12 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto border border-red-100">
+                <Icons.Thermometer />
+              </div>
+              <h4 className="text-sm font-extrabold">Despertares Térmicos na Madrugada</h4>
+              <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
+                A queda de estrogênio desregula o hipotálamo, gerando suor repentino e disparos de cortisol no meio do sono.
+              </p>
+              <button
+                onClick={() => setStep('simulation')}
+                className="w-full py-3 bg-cyan-600 text-white rounded-xl text-xs font-bold hover:bg-cyan-700"
+              >
+                Acordei com Calorão / Ansiedade
+              </button>
+            </div>
+          )}
+
+          {step === 'simulation' && (
+            <div className="space-y-6">
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-center gap-6">
+                <div className="w-4 h-24 bg-slate-100 rounded-full relative overflow-hidden flex flex-col justify-end">
+                  <div className={`w-full rounded-b-full transition-all duration-700 ${currentTemp > 37.5 ? 'bg-red-500' : 'bg-cyan-500'}`} style={{ height: `${((currentTemp - 36) / 2.5) * 100}%` }}></div>
+                </div>
+                <div className="text-left">
+                  <span className="text-[9px] font-bold text-slate-400 uppercase">Temperatura Hipotalâmica</span>
+                  <p className="text-3xl font-black text-slate-900 mt-1">{currentTemp}°C</p>
+                  <p className="text-[10px] text-slate-500">{currentTemp > 36.5 ? 'Alerta térmico de cortisol ativo.' : 'Temperatura de sono restaurada!'}</p>
+                </div>
+              </div>
+
+              <div className="space-y-2 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">Comandos Físicos de Dissipação</h4>
+                <div className="space-y-2">
+                  {tasks.map(t => (
+                    <button
+                      key={t.id}
+                      onClick={() => toggleTask(t.id)}
+                      className={`w-full p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${t.checked ? 'bg-cyan-50/30 border-cyan-300' : 'bg-white border-slate-105'}`}
+                    >
+                      <div className={`w-4 h-4 rounded border mt-0.5 flex items-center justify-center ${t.checked ? 'bg-cyan-600 text-white border-cyan-600' : 'border-slate-300'}`}>
+                        {t.checked && <Icons.Check />}
+                      </div>
+                      <div className="flex-1 text-left">
+                        <p className="text-xs font-bold">{t.label}</p>
+                        <p className="text-[9px] text-slate-505">{t.desc}</p>
+                      </div>
+                      <span className="text-[9px] font-bold text-cyan-600">-{t.coolingVal}°C</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  setStep('breathing');
+                  setBreathePhase('Inspira');
+                  setBreatheSeconds(4);
+                  setBreatheCycles(0);
+                  setTimeout(() => { initAudioEngine(); playGuidedTone(350, 0.6); }, 50);
+                }}
+                disabled={currentTemp > 36.5}
+                className={`w-full py-3.5 rounded-xl text-xs font-bold transition-all ${currentTemp === 36.5 ? 'bg-cyan-600 text-white animate-pulse' : 'bg-slate-200 text-slate-450 cursor-not-allowed'}`}
+              >
+                {currentTemp === 36.5 ? 'Ativar Respiração Freio do Cortisol 4x8' : 'Complete os passos para resfriar'}
+              </button>
+            </div>
+          )}
+
+          {step === 'breathing' && (
+            <div className="space-y-6 text-center bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <h4 className="text-sm font-extrabold">Respiração Freio do Cortisol 4x8</h4>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">Inspire pelo nariz (4s) e solte lentamente pelo nariz (8s).</p>
+              
+              <div className="relative flex items-center justify-center w-40 h-40 mx-auto">
+                <div className={`absolute inset-0 rounded-full transition-all duration-[4000ms] ${breathePhase === 'Inspira' ? 'bg-cyan-500/10 scale-110' : 'bg-cyan-300/5 scale-95'}`}></div>
+                <div className={`w-28 h-28 rounded-full flex flex-col items-center justify-center text-white transition-all duration-[4000ms] ${breathePhase === 'Inspira' ? 'bg-gradient-to-tr from-slate-950 to-cyan-950 scale-105' : 'bg-gradient-to-tr from-cyan-600 to-cyan-400 scale-95'}`}>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-200">{breathePhase}</span>
+                  <span className="text-3xl font-black mt-1">{breatheSeconds}s</span>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl max-w-xs mx-auto flex items-center justify-between">
+                <span className="text-[10px] text-slate-500">Sons Atmosféricos</span>
+                <button
+                  onClick={() => {
+                    setSoundEnabled(!soundEnabled);
+                    if (!soundEnabled) {
+                      setTimeout(() => { initAudioEngine(); playGuidedTone(350, 0.15); }, 50);
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[9px] font-bold flex items-center gap-1.5 ${soundEnabled ? 'bg-cyan-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
+                >
+                  <Icons.Volume enabled={soundEnabled} />
+                  {soundEnabled ? 'Ligado' : 'Desligado'}
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400 flex items-center justify-center gap-1.5"><Icons.Headphones /> Usar fones de ouvidos para ter uma melhor experiência.</p>
+
+              <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div className="bg-cyan-600 h-full transition-all" style={{ width: `${(breatheCycles / maxCycles) * 100}%` }}></div>
+              </div>
+            </div>
+          )}
+
+          {step === 'complete' && (
+            <div className="space-y-4 text-center py-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <div className="w-12 h-12 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+                <Icons.Check />
+              </div>
+              <h4 className="text-sm font-extrabold">Estabilidade Térmica Ativada</h4>
+              <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                Você desligou o alerta térmico do hipotálamo. Deite-se e aproveite o frescor corporal.
+              </p>
+              
+              <div className="border-l-4 border-cyan-500 bg-cyan-50/20 p-4 rounded-r-xl text-left">
+                <p className="text-xs italic text-cyan-950">"{dailyPhrase}"</p>
+                <p className="text-[9px] text-cyan-600 font-bold mt-1 uppercase">— Psicólogo Adilson Cardoso de Oliveira • CRP 06/95868</p>
+              </div>
+
+              <button
+                onClick={() => setStep('welcome')}
+                className="w-full py-3 bg-cyan-600 text-white rounded-xl text-xs font-bold hover:bg-cyan-700"
+              >
+                Voltar ao Início
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ========================================================== */
+    /* MINI-APP 3: BREATHWORK COACH COMPONENT                     */
+    /* ========================================================== */
+    function BreathworkCoachView({ initAudioEngine, playGuidedTone, stopAudioEngine, soundEnabled, setSoundEnabled, dailyPhrase }) {
+      const [step, setStep] = useState('selector');
+      const [selectedProtocol, setSelectedProtocol] = useState(RESPIRATION_PROTOCOLS[0]);
+      const [currentCycle, setCurrentCycle] = useState(0);
+      const [currentPhaseIndex, setCurrentPhaseIndex] = useState(0);
+      const [secondsLeft, setSecondsLeft] = useState(0);
+      const [history, setHistory] = useState([]);
+
+      useEffect(() => {
+        setHistory(JSON.parse(localStorage.getItem('pm_coach_history') || '[]'));
+      }, []);
+
+      const startPractice = (proto) => {
+        setSelectedProtocol(proto);
+        setCurrentCycle(0);
+        setCurrentPhaseIndex(0);
+        setSecondsLeft(proto.phases[0].duration);
+        setStep('breathing');
+        setTimeout(() => { initAudioEngine(); playGuidedTone(350, 0.6); }, 50);
+      };
+
+      useEffect(() => {
+        let timer = null;
+        if (step === 'breathing') {
+          timer = setInterval(() => {
+            setSecondsLeft((prev) => {
+              if (prev <= 1) {
+                const nextPhase = currentPhaseIndex + 1;
+                if (nextPhase < selectedProtocol.phases.length) {
+                  setCurrentPhaseIndex(nextPhase);
+                  const p = selectedProtocol.phases[nextPhase];
+                  playGuidedTone(p.name.includes('Solta') ? 180 : 350, 0.6);
+                  return p.duration;
+                } else {
+                  const nextCycle = currentCycle + 1;
+                  if (nextCycle < selectedProtocol.cycles) {
+                    setCurrentCycle(nextCycle);
+                    setCurrentPhaseIndex(0);
+                    playGuidedTone(350, 0.6);
+                    return selectedProtocol.phases[0].duration;
+                  } else {
+                    finishPractice();
+                    return 0;
+                  }
+                }
+              }
+              return prev - 1;
+            });
+          }, 1000);
+        }
+        return () => clearInterval(timer);
+      }, [step, currentPhaseIndex, currentCycle, selectedProtocol]);
+
+      const finishPractice = () => {
+        stopAudioEngine();
+        const newRecord = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString('pt-BR'),
+          time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          name: selectedProtocol.name,
+          cycles: selectedProtocol.cycles
+        };
+        const updated = [newRecord, ...history].slice(0, 14);
+        setHistory(updated);
+        localStorage.setItem('pm_coach_history', JSON.stringify(updated));
+        setStep('complete');
+      };
+
+      return (
+        <div className="space-y-6 animate-fade-in text-slate-900">
+          <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm text-xs space-y-1">
+            <h3 className="font-extrabold uppercase tracking-wider text-emerald-600">3. Breathwork Coach SOS Sono</h3>
+            <p className="text-slate-600">Modulador clínico com 5 respirações exclusivas do método do livro.</p>
+          </div>
+
+          {step === 'selector' && (
+            <div className="space-y-4">
+              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Qual é o seu objetivo imediato?</span>
+              <div className="grid grid-cols-1 gap-3">
+                {RESPIRATION_PROTOCOLS.map(proto => (
+                  <button
+                    key={proto.id}
+                    onClick={() => startPractice(proto)}
+                    className="p-4 bg-white border border-slate-200 hover:border-emerald-400 rounded-xl text-left flex items-center justify-between gap-4 transition-all group"
+                  >
+                    <div className="flex-1 space-y-0.5">
+                      <p className="text-xs font-bold text-slate-900 group-hover:text-emerald-600">{proto.name}</p>
+                      <p className="text-[10px] text-slate-500">{proto.description}</p>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg shrink-0">{proto.cycles} Ciclos</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 'breathing' && (
+            <div className="space-y-6 text-center bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">{selectedProtocol.name}</span>
+              <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">{selectedProtocol.phases[currentPhaseIndex].description}</p>
+              
+              <div className="relative flex items-center justify-center w-40 h-40 mx-auto">
+                <div className={`absolute inset-0 rounded-full transition-all duration-1000 ${selectedProtocol.phases[currentPhaseIndex].action.includes('expand') ? 'bg-emerald-500/10 scale-110' : 'bg-emerald-300/5 scale-95'}`}></div>
+                <div className={`w-28 h-28 rounded-full flex flex-col items-center justify-center text-white transition-all duration-1000 ${selectedProtocol.phases[currentPhaseIndex].action.includes('expand') ? 'bg-gradient-to-tr from-slate-950 to-emerald-950 scale-105' : 'bg-gradient-to-tr from-emerald-600 to-emerald-400 scale-95'}`}>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-200">{selectedProtocol.phases[currentPhaseIndex].name}</span>
+                  <span className="text-3xl font-black mt-1">{secondsLeft}s</span>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl max-w-xs mx-auto flex items-center justify-between">
+                <span className="text-[10px] text-slate-500">Sons Atmosféricos</span>
+                <button
+                  onClick={() => {
+                    setSoundEnabled(!soundEnabled);
+                    if (!soundEnabled) {
+                      setTimeout(() => { initAudioEngine(); playGuidedTone(350, 0.15); }, 50);
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[9px] font-bold flex items-center gap-1.5 ${soundEnabled ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
+                >
+                  <Icons.Volume enabled={soundEnabled} />
+                  {soundEnabled ? 'Ligado' : 'Desligado'}
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400 flex items-center justify-center gap-1.5"><Icons.Headphones /> Usar fones de ouvidos para ter uma melhor experiência.</p>
+
+              <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div className="bg-emerald-600 h-full transition-all" style={{ width: `${((currentCycle + (currentPhaseIndex / selectedProtocol.phases.length)) / selectedProtocol.cycles) * 100}%` }}></div>
+              </div>
+            </div>
+          )}
+
+          {step === 'complete' && (
+            <div className="space-y-4 text-center py-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <div className="w-12 h-12 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+                <Icons.Check />
+              </div>
+              <h4 className="text-sm font-extrabold">Treino Respiratório Concluído</h4>
+              <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                Você usou a neurofisiologia pulmonar ativa a favor do relaxamento cardíaco profundo.
+              </p>
+              
+              <div className="border-l-4 border-emerald-500 bg-emerald-50/20 p-4 rounded-r-xl text-left">
+                <p className="text-xs italic text-emerald-950">"{dailyPhrase}"</p>
+                <p className="text-[9px] text-emerald-600 font-bold mt-1 uppercase">— Psicólogo Adilson Cardoso de Oliveira • CRP 06/95868</p>
+              </div>
+
+              <button
+                onClick={() => setStep('selector')}
+                className="w-full py-3 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700"
+              >
+                Voltar ao Menu de Respiração
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ========================================================== */
+    /* MINI-APP 4: CALCULADORA SLEEP VIEW                         */
+    /* ========================================================== */
+    function CalculadoraSleepView({ initAudioEngine, playGuidedTone, stopAudioEngine, soundEnabled, setSoundEnabled, dailyPhrase }) {
+      const [step, setStep] = useState('questions');
+      const [bedHours, setBedHours] = useState(8);
+      const [sleepHours, setSleepHours] = useState(6);
+      const [awakenings, setAwakenings] = useState(1);
+      const [hotFlashes, setHotFlashes] = useState('sometimes');
+      const [mentalAgitation, setMentalAgitation] = useState('moderate');
+      const [morningFatigue, setMorningFatigue] = useState('tired');
+
+      const [sleepEfficiency, setSleepEfficiency] = useState(0);
+      const [deepSleepEst, setDeepSleepEst] = useState(0);
+      const [cortisolScore, setCortisolScore] = useState(0);
+      const [weeklySleepDebt, setWeeklySleepDebt] = useState(0);
+      const [mainSaboteur, setMainSaboteur] = useState('');
+
+      const [breathePhase, setBreathePhase] = useState('Inspira');
+      const [breatheSeconds, setBreatheSeconds] = useState(3);
+      const [breatheCycles, setBreatheCycles] = useState(0);
+      const maxCycles = 10;
+      const [history, setHistory] = useState([]);
+
+      useEffect(() => {
+        setHistory(JSON.parse(localStorage.getItem('pm_sleep_history') || '[]'));
+      }, []);
+
+      const calculateMetrics = () => {
+        const effectiveSleep = Math.max(0, sleepHours - (awakenings * 0.25));
+        const efficiency = Math.min(100, Math.round((effectiveSleep / bedHours) * 100));
+        
+        let baseDeepPercent = 0.20;
+        if (hotFlashes === 'frequent') baseDeepPercent -= 0.05;
+        if (mentalAgitation === 'high') baseDeepPercent -= 0.05;
+        const deepHours = Math.max(0.2, parseFloat((sleepHours * baseDeepPercent).toFixed(1)));
+
+        let cortisolPoints = 10;
+        if (hotFlashes === 'sometimes') cortisolPoints += 20;
+        if (hotFlashes === 'frequent') cortisolPoints += 45;
+        if (mentalAgitation === 'moderate') cortisolPoints += 15;
+        if (mentalAgitation === 'high') cortisolPoints += 35;
+        if (morningFatigue === 'tired') cortisolPoints += 10;
+        if (morningFatigue === 'exhausted') cortisolPoints += 20;
+        const finalCortisol = Math.min(100, cortisolPoints);
+
+        const dailyDebt = Math.max(0, 7.5 - sleepHours);
+        const weeklyDebt = Math.round(dailyDebt * 7);
+
+        let saboteur = '';
+        if (hotFlashes === 'frequent' || (hotFlashes === 'sometimes' && awakenings >= 2)) {
+          saboteur = 'Termostato Hormonal Confuso (Queda de Estrogênio)';
+        } else if (mentalAgitation === 'high' || (mentalAgitation === 'moderate' && awakenings >= 2)) {
+          saboteur = 'Pico de Cortisol Invertido (Hiperalerta Noturno)';
+        } else {
+          saboteur = 'Fragmentação do Sono de Ondas Lentas (Falta de Sincronia)';
+        }
+
+        setSleepEfficiency(efficiency);
+        setDeepSleepEst(deepHours);
+        setCortisolScore(finalCortisol);
+        setWeeklySleepDebt(weeklyDebt);
+        setMainSaboteur(saboteur);
+
+        const newRecord = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString('pt-BR'),
+          sleepHours,
+          efficiency,
+          cortisol: finalCortisol,
+          deepSleep: deepHours
+        };
+        const updated = [newRecord, ...history].slice(0, 14);
+        setHistory(updated);
+        localStorage.setItem('pm_sleep_history', JSON.stringify(updated));
+        setStep('results');
+      };
+
+      useEffect(() => {
+        let timer = null;
+        if (step === 'breathing' && breatheCycles < maxCycles) {
+          timer = setInterval(() => {
+            setBreatheSeconds((prev) => {
+              if (prev === 1) {
+                if (breathePhase === 'Inspira') {
+                  setBreathePhase('Solta');
+                  playGuidedTone(180, 0.6);
+                  return 6;
+                } else {
+                  setBreathePhase('Inspira');
+                  setBreatheCycles(c => c + 1);
+                  playGuidedTone(350, 0.6);
+                  return 3;
+                }
+              }
+              return prev - 1;
+            });
+          }, 1000);
+        } else if (step === 'breathing' && breatheCycles >= maxCycles) {
+          stopAudioEngine();
+          setStep('complete');
+        }
+        return () => clearInterval(timer);
+      }, [step, breathePhase, breatheCycles, soundEnabled]);
+
+      return (
+        <div className="space-y-6 animate-fade-in text-slate-900">
+          <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm text-xs space-y-1">
+            <h3 className="font-extrabold uppercase tracking-wider text-indigo-600">4. Calculadora de Débito & Perfil</h3>
+            <p className="text-slate-600">Entenda o balanço entre horas na cama e recuperação celular profunda real.</p>
+          </div>
+
+          {step === 'questions' && (
+            <div className="space-y-6 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <h4 className="text-sm font-extrabold">Parâmetros Biológicos de Rotina</h4>
+              
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <div className="flex justify-between text-xs font-bold">
+                    <span>Tempo deitado na cama:</span>
+                    <span>{bedHours} horas</span>
+                  </div>
+                  <input type="range" min="5" max="12" step="0.5" value={bedHours} onChange={e => setBedHours(parseFloat(e.target.value))} className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between text-xs font-bold">
+                    <span>Tempo de sono estimado:</span>
+                    <span>{sleepHours} horas</span>
+                  </div>
+                  <input type="range" min="3" max={bedHours} step="0.5" value={sleepHours} onChange={e => setSleepHours(parseFloat(e.target.value))} className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Quantas vezes acorda por noite?</span>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[0, 1, 2, 3].map(n => (
+                      <button key={n} onClick={() => setAwakenings(n)} className={`py-2 text-xs font-bold rounded-xl border ${awakenings === n ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-750 hover:bg-slate-50'}`}>
+                        {n === 3 ? '3+' : n === 0 ? '0' : `${n}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Sente calorão ou suor noturno?</span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { key: 'never', val: 'Nunca' },
+                      { key: 'sometimes', val: 'Às vezes' },
+                      { key: 'frequent', val: 'Frequente' }
+                    ].map(o => (
+                      <button key={o.key} onClick={() => setHotFlashes(o.key)} className={`py-2 text-xs font-bold rounded-xl border ${hotFlashes === o.key ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-750 hover:bg-slate-50'}`}>
+                        {o.val}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Estado mental ao deitar?</span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { key: 'calm', val: 'Tranquila' },
+                      { key: 'moderate', val: 'Moderada' },
+                      { key: 'high', val: 'Acelerada' }
+                    ].map(o => (
+                      <button key={o.key} onClick={() => setMentalAgitation(o.key)} className={`py-2 text-xs font-bold rounded-xl border ${mentalAgitation === o.key ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-750 hover:bg-slate-50'}`}>
+                        {o.val}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Como acorda pela manhã?</span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { key: 'fresh', val: 'Disposta' },
+                      { key: 'tired', val: 'Cansada' },
+                      { key: 'exhausted', val: 'Exausta' }
+                    ].map(o => (
+                      <button key={o.key} onClick={() => setMorningFatigue(o.key)} className={`py-2 text-xs font-bold rounded-xl border ${morningFatigue === o.key ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-750 hover:bg-slate-50'}`}>
+                        {o.val}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <button onClick={calculateMetrics} className="w-full py-3 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700">
+                Calcular Métricas & Perfil
+              </button>
+            </div>
+          )}
+
+          {step === 'results' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="bg-white border border-slate-200 p-4 rounded-xl text-center shadow-sm">
+                  <span className="text-[9px] text-slate-450 font-bold uppercase">Eficiência</span>
+                  <p className="text-xl font-black text-slate-900 mt-1">{sleepEfficiency}%</p>
+                </div>
+                <div className="bg-white border border-slate-200 p-4 rounded-xl text-center shadow-sm">
+                  <span className="text-[9px] text-slate-455 font-bold uppercase">Sono Profundo</span>
+                  <p className="text-xl font-black text-slate-900 mt-1">{deepSleepEst}h</p>
+                </div>
+                <div className="bg-white border border-slate-200 p-4 rounded-xl text-center shadow-sm">
+                  <span className="text-[9px] text-slate-455 font-bold uppercase">Débito Semanal</span>
+                  <p className="text-xl font-black text-red-600 mt-1">-{weeklySleepDebt}h</p>
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-slate-900 space-y-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1"><Icons.ShieldAlert /> Diagnóstico de Estresse Hormonal</h4>
+                <p className="text-xs font-black">{mainSaboteur}</p>
+                
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[10px] font-bold text-slate-500">
+                    <span>Nível Estimado de Cortisol Noturno</span>
+                    <span>{cortisolScore}% (Vigília activa)</span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div className="bg-indigo-600 h-full transition-all" style={{ width: `${cortisolScore}%` }}></div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-indigo-50/40 border border-indigo-100 p-5 rounded-2xl space-y-3">
+                <h4 className="text-xs font-extrabold uppercase text-slate-900">Seu Plano de Ação para Hoje:</h4>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Para reduzir o cortisol antes de dormir, você precisa induzir o nervo vago à desaceleração imediata. Ative a respiração 3x6 de ancoragem abaixo.
+                </p>
+                <div className="flex gap-3">
+                  <button onClick={() => setStep('questions')} className="flex-1 py-2.5 bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-xl hover:bg-slate-50">Refazer</button>
+                  <button onClick={() => { setStep('breathing'); setBreathePhase('Inspira'); setBreatheSeconds(3); setBreatheCycles(0); setTimeout(() => { initAudioEngine(); playGuidedTone(350, 0.6); }, 50); }} className="flex-1 py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700">Ativar Respiração 3x6</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 'breathing' && (
+            <div className="space-y-6 text-center bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <h4 className="text-sm font-extrabold">Ancoragem Biológica 3x6</h4>
+              <p className="text-xs text-slate-505 max-w-xs mx-auto">Inspire pelo nariz (3s) e solte lentamente pelo nariz (6s).</p>
+              
+              <div className="relative flex items-center justify-center w-40 h-40 mx-auto">
+                <div className={`absolute inset-0 rounded-full transition-all duration-[3000ms] ${breathePhase === 'Inspira' ? 'bg-indigo-500/10 scale-110' : 'bg-indigo-300/5 scale-95'}`}></div>
+                <div className={`w-28 h-28 rounded-full flex flex-col items-center justify-center text-white transition-all duration-[3000ms] ${breathePhase === 'Inspira' ? 'bg-gradient-to-tr from-slate-950 to-indigo-900 scale-105' : 'bg-gradient-to-tr from-indigo-600 to-indigo-400 scale-95'}`}>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-200">{breathePhase}</span>
+                  <span className="text-3xl font-black mt-1">{breatheSeconds}s</span>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl max-w-xs mx-auto flex items-center justify-between">
+                <span className="text-[10px] text-slate-505">Sons Atmosféricos</span>
+                <button
+                  onClick={() => {
+                    setSoundEnabled(!soundEnabled);
+                    if (!soundEnabled) {
+                      setTimeout(() => { initAudioEngine(); playGuidedTone(350, 0.15); }, 50);
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[9px] font-bold flex items-center gap-1.5 ${soundEnabled ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
+                >
+                  <Icons.Volume enabled={soundEnabled} />
+                  {soundEnabled ? 'Ligado' : 'Desligado'}
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400 flex items-center justify-center gap-1.5"><Icons.Headphones /> Usar fones de ouvidos para ter uma melhor experiência.</p>
+
+              <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div className="bg-indigo-600 h-full transition-all" style={{ width: `${(breatheCycles / maxCycles) * 100}%` }}></div>
+              </div>
+            </div>
+          )}
+
+          {step === 'complete' && (
+            <div className="space-y-4 text-center py-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <div className="w-12 h-12 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+                <Icons.Check />
+              </div>
+              <h4 className="text-sm font-extrabold">Alívio de Cortisol Ativado</h4>
+              <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                Seu ciclo cardíaco está sincronizado com a frequência de repouso restauradora.
+              </p>
+              
+              <div className="border-l-4 border-indigo-500 bg-indigo-50/20 p-4 rounded-r-xl text-left">
+                <p className="text-xs italic text-indigo-950">"{dailyPhrase}"</p>
+                <p className="text-[9px] text-indigo-505 font-bold mt-1 uppercase">— Psicólogo Adilson Cardoso de Oliveira • CRP 06/95868</p>
+              </div>
+
+              <button
+                onClick={() => setStep('questions')}
+                className="w-full py-3 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700"
+              >
+                Voltar ao Início
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ========================================================== */
+    /* MINI-APP 5: O TRITURADOR DE CARGA MENTAL                   */
+    /* ========================================================== */
+    function TrituradorMentalView({ initAudioEngine, playGuidedTone, stopAudioEngine, soundEnabled, setSoundEnabled, dailyPhrase }) {
+      const [step, setStep] = useState('input');
+      const [worryText, setWorryText] = useState('');
+      const [worryType, setWorryType] = useState('worry');
+      const [thoughts, setThoughts] = useState([]);
+      const [shreddingInProgress, setShreddingInProgress] = useState(false);
+      const [currentlyShreddingThought, setCurrentlyShreddingThought] = useState(null);
+      const [safeItems, setSafeItems] = useState([]);
+      const [isSafeUnlocked, setIsSafeUnlocked] = useState(false);
+      const [safeWarningVisible, setSafeWarningVisible] = useState(false);
+      const [countdownText, setCountdownText] = useState('');
+      const [shredHistory, setShredHistory] = useState([]);
+
+      const [breathePhase, setBreathePhase] = useState('Inspira');
+      const [breatheSeconds, setBreatheSeconds] = useState(3);
+      const [breatheCycles, setBreatheCycles] = useState(0);
+      const maxCycles = 10;
+
+      useEffect(() => {
+        setThoughts(JSON.parse(localStorage.getItem('pm_trit_thoughts') || '[]'));
+        setSafeItems(JSON.parse(localStorage.getItem('pm_trit_safe') || '[]'));
+        setShredHistory(JSON.parse(localStorage.getItem('pm_trit_history_v2') || '[]'));
+      }, []);
+
+      const saveState = (updatedThoughts, updatedSafe) => {
+        if (updatedThoughts !== null) {
+          localStorage.setItem('pm_trit_thoughts', JSON.stringify(updatedThoughts));
+          setThoughts(updatedThoughts);
+        }
+        if (updatedSafe !== null) {
+          localStorage.setItem('pm_trit_safe', JSON.stringify(updatedSafe));
+          setSafeItems(updatedSafe);
+        }
+      };
+
+      useEffect(() => {
+        const calculateCountdown = () => {
+          const now = new Date();
+          const target = new Date();
+          if (now.getHours() >= 6) { target.setDate(now.getDate() + 1); }
+          target.setHours(6, 0, 0, 0);
+          const diffMs = target - now;
+          const hours = Math.floor(diffMs / (1000 * 60 * 60));
+          const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+          const secs = Math.floor((diffMs % (1000 * 60)) / 1000);
+          setCountdownText(`${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`);
+        };
+        calculateCountdown();
+        const interval = setInterval(calculateCountdown, 1000);
+        return () => clearInterval(interval);
+      }, []);
+
+      const handleAddThought = (e) => {
+        e.preventDefault();
+        if (!worryText.trim()) return;
+        const newThought = {
+          id: Date.now(),
+          text: worryText.trim(),
+          type: worryType,
+          createdAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        };
+        const updated = [...thoughts, newThought];
+        saveState(updated, null);
+        setWorryText('');
+      };
+
+      const executeShreddingProcess = async () => {
+        if (thoughts.length === 0) return;
+        setStep('shredding');
+        setShreddingInProgress(true);
+        const totalToShred = thoughts.filter(t => t.type === 'worry').length;
+
+        for (let i = 0; i < thoughts.length; i++) {
+          setCurrentlyShreddingThought(thoughts[i]);
+          playGuidedTone(180, 0.35);
+          await new Promise(resolve => setTimeout(resolve, 1500));
+        }
+
+        const safeCandidates = thoughts.filter(t => t.type !== 'worry').map(t => ({
+          ...t,
+          savedAt: new Date().toLocaleDateString('pt-BR')
+        }));
+
+        const newHistoryEntry = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString('pt-BR'),
+          shreddedCount: totalToShred,
+          savedSafeCount: safeCandidates.length
+        };
+
+        const updatedHistory = [newHistoryEntry, ...shredHistory].slice(0, 14);
+        setShredHistory(updatedHistory);
+        localStorage.setItem('pm_trit_history_v2', JSON.stringify(updatedHistory));
+
+        const updatedSafe = [...safeItems, ...safeCandidates];
+        saveState([], updatedSafe);
+
+        setShreddingInProgress(false);
+        setCurrentlyShreddingThought(null);
+        setStep('breathing');
+        setBreathePhase('Inspira');
+        setBreatheSeconds(3);
+        setBreatheCycles(0);
+        setTimeout(() => { initAudioEngine(); playGuidedTone(350, 0.6); }, 50);
+      };
+
+      useEffect(() => {
+        let timer = null;
+        if (step === 'breathing' && breatheCycles < maxCycles) {
+          timer = setInterval(() => {
+            setBreatheSeconds((prev) => {
+              if (prev === 1) {
+                if (breathePhase === 'Inspira') {
+                  setBreathePhase('Solta');
+                  playGuidedTone(180, 0.6);
+                  return 6;
+                } else {
+                  setBreathePhase('Inspira');
+                  setBreatheCycles(c => c + 1);
+                  playGuidedTone(350, 0.6);
+                  return 3;
+                }
+              }
+              return prev - 1;
+            });
+          }, 1000);
+        } else if (step === 'breathing' && breatheCycles >= maxCycles) {
+          stopAudioEngine();
+          setStep('complete');
+        }
+        return () => clearInterval(timer);
+      }, [step, breathePhase, breatheCycles]);
+
+      const tryConsultSafe = () => {
+        const now = new Date();
+        const currentHour = now.getHours();
+        if (currentHour >= 21 || currentHour < 6) {
+          setSafeWarningVisible(true);
+        } else {
+          setIsSafeUnlocked(true);
+        }
+      };
+
+      return (
+        <div className="space-y-6 animate-fade-in text-slate-900">
+          <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm text-xs space-y-1">
+            <h3 className="font-extrabold uppercase tracking-wider text-orange-600">5. O Triturador de Carga Mental</h3>
+            <p className="text-slate-600">Escreva preocupações para destruir e guarde suas pendências no cofre de segurança.</p>
+          </div>
+
+          {step === 'input' && (
+            <div className="space-y-6">
+              <form onSubmit={handleAddThought} className="space-y-3 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase">O que está na sua cabeça agora?</label>
+                  <input
+                    type="text"
+                    value={worryText}
+                    onChange={e => setWorryText(e.target.value)}
+                    placeholder="Ex: Resolver conta do banco, pendência com fornecedor..."
+                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none"
+                    maxLength={120}
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <button type="button" onClick={() => setWorryType('worry')} className={`py-2 px-1 text-[9px] font-bold rounded-xl border ${worryType === 'worry' ? 'bg-orange-50 border-orange-300 text-orange-950' : 'bg-white border-slate-105'}`}>Preocupação</button>
+                  <button type="button" onClick={() => setWorryType('task')} className={`py-2 px-1 text-[9px] font-bold rounded-xl border ${worryType === 'task' ? 'bg-indigo-50 border-indigo-300 text-indigo-950' : 'bg-white border-slate-105'}`}>Tarefa</button>
+                  <button type="button" onClick={() => setWorryType('idea')} className={`py-2 px-1 text-[9px] font-bold rounded-xl border ${worryType === 'idea' ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-white border-slate-105'}`}>Ideia</button>
+                </div>
+
+                <button type="submit" className="w-full py-2.5 bg-slate-900 text-white font-bold rounded-xl text-xs">Depositar no Bloco</button>
+              </form>
+
+              {thoughts.length > 0 && (
+                <div className="space-y-2 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm max-h-48 overflow-y-auto">
+                  {thoughts.map(t => (
+                    <div key={t.id} className="p-3 bg-slate-50 border border-slate-100 rounded-xl flex justify-between items-center text-xs">
+                      <div className="flex-1 min-w-0 pr-3">
+                        <p className="font-bold truncate">{t.text}</p>
+                        <span className={`text-[8px] uppercase font-bold tracking-widest ${t.type === 'worry' ? 'text-orange-500' : t.type === 'task' ? 'text-indigo-500' : 'text-emerald-500'}`}>{t.type}</span>
+                      </div>
+                      <button onClick={() => saveState(thoughts.filter(x => x.id !== t.id), null)} className="text-slate-450 hover:text-red-500"><Icons.Trash /></button>
+                    </div>
+                  ))}
+                  <button onClick={executeShreddingProcess} className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs mt-2 animate-pulse">Ativar Triturador & Desligar Mente</button>
+                </div>
+              )}
+
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-slate-900 space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1.5"><Icons.Safe /> Cofre Noturno</span>
+                  <button onClick={() => { if (isSafeUnlocked) { setIsSafeUnlocked(false); setSafeWarningVisible(false); } else { tryConsultSafe(); } }} className="px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[9px] font-bold">{isSafeUnlocked ? 'Trancar' : 'Consultar'}</button>
+                </div>
+                
+                {safeWarningVisible && !isSafeUnlocked && (
+                  <div className="bg-orange-50 border border-orange-200 p-3 rounded-xl space-y-2">
+                    <p className="text-[10px] text-orange-950 font-medium">Acessar pendências agora vai disparar cortisol no seu cérebro. Liberação automática em: <strong>{countdownText}</strong></p>
+                    <button onClick={() => setIsSafeUnlocked(true)} className="px-2 py-1 bg-orange-600 text-white rounded text-[8px] font-bold">Abrir mesmo assim</button>
+                  </div>
+                )}
+
+                {isSafeUnlocked && (
+                  <div className="space-y-1.5 max-h-32 overflow-y-auto pt-2 border-t border-slate-100">
+                    {safeItems.length === 0 ? <p className="text-[10px] text-slate-400 text-center py-2">Cofre limpo.</p> : safeItems.map(s => (
+                      <div key={s.id} className="text-[10px] p-2 bg-slate-50 border border-slate-100 rounded flex justify-between items-center">
+                        <span className="truncate">{s.text}</span>
+                        <span className="text-[8px] uppercase tracking-widest text-slate-400">{s.type}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {step === 'shredding' && (
+            <div className="py-8 text-center bg-white border border-slate-200 p-5 rounded-2xl shadow-sm space-y-4">
+              <span className="text-[10px] font-extrabold text-orange-600 tracking-widest uppercase">Expurgando Carga Cognitiva</span>
+              <div className="w-full h-32 bg-slate-950 rounded-xl flex flex-col justify-center items-center overflow-hidden p-4 relative border-b-4 border-indigo-900">
+                {currentlyShreddingThought ? (
+                  <div className="w-full space-y-1">
+                    <div className="shred-left bg-orange-100 text-slate-800 p-1.5 rounded text-[9px] font-bold truncate">{currentlyShreddingThought.text}</div>
+                    <div className="shred-center bg-orange-50 text-slate-800 p-1.5 rounded text-[9px] font-bold truncate">{currentlyShreddingThought.text}</div>
+                    <div className="shred-right bg-orange-100 text-slate-800 p-1.5 rounded text-[9px] font-bold truncate">{currentlyShreddingThought.text}</div>
+                  </div>
+                ) : <span className="text-[10px] text-slate-500 font-bold">Triturando...</span>}
+              </div>
+            </div>
+          )}
+
+          {step === 'breathing' && (
+            <div className="space-y-6 text-center bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <h4 className="text-sm font-extrabold">Ancoragem Biológica 3x6</h4>
+              
+              <div className="relative flex items-center justify-center w-40 h-40 mx-auto">
+                <div className={`absolute inset-0 rounded-full transition-all duration-[3000ms] ${breathePhase === 'Inspira' ? 'bg-indigo-500/10 scale-110' : 'bg-indigo-300/5 scale-95'}`}></div>
+                <div className={`w-28 h-28 rounded-full flex flex-col items-center justify-center text-white transition-all duration-[3000ms] ${breathePhase === 'Inspira' ? 'bg-gradient-to-tr from-slate-950 to-indigo-900 scale-105' : 'bg-gradient-to-tr from-indigo-600 to-indigo-400 scale-95'}`}>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-200">{breathePhase}</span>
+                  <span className="text-3xl font-black mt-1">{breatheSeconds}s</span>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl max-w-xs mx-auto flex items-center justify-between">
+                <span className="text-[10px] text-slate-550">Sons Atmosféricos</span>
+                <button
+                  onClick={() => {
+                    setSoundEnabled(!soundEnabled);
+                    if (!soundEnabled) {
+                      setTimeout(() => { initAudioEngine(); playGuidedTone(350, 0.15); }, 50);
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[9px] font-bold flex items-center gap-1.5 ${soundEnabled ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
+                >
+                  <Icons.Volume enabled={soundEnabled} />
+                  {soundEnabled ? 'Ligado' : 'Desligado'}
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400 flex items-center justify-center gap-1.5"><Icons.Headphones /> Usar fones de ouvidos para ter uma melhor experiência.</p>
+
+              <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div className="bg-indigo-600 h-full transition-all" style={{ width: `${(breatheCycles / maxCycles) * 100}%` }}></div>
+              </div>
+            </div>
+          )}
+
+          {step === 'complete' && (
+            <div className="space-y-4 text-center py-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <div className="w-12 h-12 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+                <Icons.Check />
+              </div>
+              <h4 className="text-sm font-extrabold">Carga Cognitiva Triturada</h4>
+              <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                Suas pendências foram arquivadas em segurança e as preocupações rituais foram destruídas.
+              </p>
+              
+              <div className="border-l-4 border-orange-500 bg-orange-50/20 p-4 rounded-r-xl text-left">
+                <p className="text-xs italic text-orange-950">"{dailyPhrase}"</p>
+                <p className="text-[9px] text-orange-600 font-bold mt-1 uppercase">— Psicólogo Adilson Cardoso de Oliveira • CRP 06/95868</p>
+              </div>
+
+              <button
+                onClick={() => setStep('input')}
+                className="w-full py-3 bg-orange-600 text-white rounded-xl text-xs font-bold hover:bg-orange-700"
+              >
+                Voltar ao Início
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ========================================================== */
+    /* MINI-APP 6: SOS SONO KIDS COMPONENT                        */
+    /* ========================================================== */
+    function KidsView({ initAudioEngine, playGuidedTone, stopAudioEngine, soundEnabled, setSoundEnabled, dailyPhrase }) {
+      const [step, setStep] = useState('welcome');
+      const [selectedMood, setSelectedMood] = useState(null);
+      const [breathePhase, setBreathePhase] = useState('Inspira');
+      const [secondsLeft, setSecondsLeft] = useState(2);
+      const [cycle, setCycle] = useState(0);
+      const maxCycles = 10;
+      const [history, setHistory] = useState([]);
+
+      useEffect(() => {
+        setHistory(JSON.parse(localStorage.getItem('pm_kids_history') || '[]'));
+      }, [step]);
+
+      const startBreathingGame = (mood) => {
+        setSelectedMood(mood);
+        setStep('breathing');
+        setBreathePhase('Inspira');
+        setSecondsLeft(2);
+        setCycle(0);
+        setTimeout(() => {
+          initAudioEngine();
+          playGuidedTone(528, 1.2);
+        }, 50);
+      };
+
+      useEffect(() => {
+        let timer = null;
+        if (step === 'breathing' && cycle < maxCycles) {
+          timer = setInterval(() => {
+            setSecondsLeft((prev) => {
+              if (prev <= 1) {
+                if (breathePhase === 'Inspira') {
+                  setBreathePhase('Solta');
+                  playGuidedTone(432, 1.5);
+                  return 4;
+                } else {
+                  setBreathePhase('Inspira');
+                  setCycle(c => c + 1);
+                  playGuidedTone(528, 1.2);
+                  return 2;
+                }
+              }
+              return prev - 1;
+            });
+          }, 1000);
+        } else if (step === 'breathing' && cycle >= maxCycles) {
+          stopAudioEngine();
+          const newStar = {
+            id: Date.now(),
+            date: new Date().toLocaleDateString('pt-BR'),
+            moodBefore: selectedMood
+          };
+          const updated = [newStar, ...history].slice(0, 14);
+          localStorage.setItem('pm_kids_history', JSON.stringify(updated));
+          setStep('complete');
+        }
+        return () => clearInterval(timer);
+      }, [step, breathePhase, cycle, soundEnabled]);
+
+      return (
+        <div className="space-y-6 animate-fade-in text-slate-900">
+          <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm text-xs space-y-1">
+            <h3 className="font-extrabold uppercase tracking-wider text-amber-500">6. SOS Sono Kids (A Estrela da Coragem)</h3>
+            <p className="text-slate-600">Exercício lúdico com cromoterapia e frequências relaxantes para acalmar a agitação noturna infantil e pesadelos.</p>
+          </div>
+
+          {step === 'welcome' && (
+            <div className="space-y-4 text-center py-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <span className="text-4xl animate-bounce block">🎈</span>
+              <h4 className="text-sm font-extrabold">Hora de Conquistar sua Estrela!</h4>
+              <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
+                Ajude seu pequeno astronauta a esvaziar os pensamentos acelerados e os pesadelos através do balão da respiração 2x4.
+              </p>
+              <button
+                onClick={() => setStep('mood')}
+                className="w-full py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-bold flex items-center justify-center gap-1"
+              >
+                Começar a Brincar
+                <Icons.ChevronRight />
+              </button>
+            </div>
+          )}
+
+          {step === 'mood' && (
+            <div className="space-y-4 text-center bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <h4 className="text-sm font-extrabold">Como você está se sentindo agora?</h4>
+              <div className="grid grid-cols-3 gap-3">
+                <button onClick={() => startBreathingGame('calmo')} className="p-4 bg-slate-50 border border-slate-150 rounded-xl hover:border-emerald-500 transition-all flex flex-col items-center">
+                  <span className="text-3xl">😊</span>
+                  <span className="text-[10px] font-bold text-slate-700 mt-1">Tranquilo</span>
+                </button>
+                <button onClick={() => startBreathingGame('assustado')} className="p-4 bg-slate-50 border border-slate-150 rounded-xl hover:border-rose-500 transition-all flex flex-col items-center">
+                  <span className="text-3xl">😟</span>
+                  <span className="text-[10px] font-bold text-slate-700 mt-1">Assustado</span>
+                </button>
+                <button onClick={() => startBreathingGame('eletrico')} className="p-4 bg-slate-50 border border-slate-150 rounded-xl hover:border-amber-500 transition-all flex flex-col items-center">
+                  <span className="text-3xl">🤪</span>
+                  <span className="text-[10px] font-bold text-slate-700 mt-1">Elétrico</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 'breathing' && (
+            <div className="space-y-6 text-center bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <h4 className="text-sm font-extrabold">{breathePhase === 'Inspira' ? 'Encha o Balãozinho...' : 'Deixe o Balão Esvaziar...'}</h4>
+              <p className="text-xs text-slate-505 max-w-sm mx-auto">{breathePhase === 'Inspira' ? 'Cheire a florzinha!' : 'Sopre a velinha de devagar!'}</p>
+              
+              <div className="relative flex items-center justify-center w-40 h-40 mx-auto">
+                <div className={`absolute inset-0 rounded-full transition-all duration-[2000ms] ${breathePhase === 'Inspira' ? 'bg-amber-500/20 scale-120 shadow-[0_0_20px_rgba(251,191,36,0.3)]' : 'bg-indigo-300/10 scale-95'}`}></div>
+                <div className={`w-28 h-28 rounded-full flex flex-col items-center justify-center text-slate-950 transition-all border-4 ${breathePhase === 'Inspira' ? 'bg-gradient-to-tr from-amber-500 to-yellow-500 border-amber-300 scale-125 duration-[2000ms]' : 'bg-gradient-to-tr from-indigo-500 to-purple-500 border-indigo-300 scale-95 duration-[4000ms]'}`}>
+                  <span className="text-2xl">{breathePhase === 'Inspira' ? '🎈' : '💤'}</span>
+                  <span className="text-2xl font-black mt-0.5 text-slate-950">{secondsLeft}s</span>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl max-w-xs mx-auto flex items-center justify-between">
+                <span className="text-[10px] text-slate-505 font-bold">Canção de Ninar</span>
+                <button
+                  onClick={() => {
+                    setSoundEnabled(!soundEnabled);
+                    if (!soundEnabled) {
+                      setTimeout(() => { initAudioEngine(); playGuidedTone(528, 0.15); }, 50);
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[9px] font-bold flex items-center gap-1.5 ${soundEnabled ? 'bg-amber-400 text-slate-950 font-black' : 'bg-white text-slate-600 border border-slate-200'}`}
+                >
+                  <Icons.Volume enabled={soundEnabled} />
+                  {soundEnabled ? 'Música Ligada' : 'Ligar Música'}
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400 flex items-center justify-center gap-1.5"><Icons.Headphones /> Usar fones de ouvidos para ter uma melhor experiência.</p>
+
+              <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div className="bg-amber-400 h-full transition-all" style={{ width: `${((cycle + (breathePhase === 'Solta' ? 0.6 : 0)) / maxCycles) * 100}%` }}></div>
+              </div>
+            </div>
+          )}
+
+          {step === 'complete' && (
+            <div className="space-y-4 text-center py-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+              <div className="text-4xl animate-bounce">⭐</div>
+              <h4 className="text-sm font-extrabold">Parabéns! Conquistou uma Estrela!</h4>
+              <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                Você respirou com muita coragem e o seu corpo está pronto para lindos sonhos.
+              </p>
+              
+              <div className="border-l-4 border-amber-500 bg-amber-50/20 p-4 rounded-r-xl text-left">
+                <p className="text-xs italic text-slate-950">"O céu da noite protege todos os pequenos astronautas. Durma em paz sob o brilho da sua coragem."</p>
+                <p className="text-[9px] text-amber-600 font-bold mt-1 uppercase">— Psicólogo Adilson Cardoso de Oliveira • CRP 06/95868</p>
+              </div>
+
+              <button
+                onClick={() => setStep('welcome')}
+                className="w-full py-3 bg-amber-500 text-slate-950 rounded-xl text-xs font-bold hover:bg-amber-600"
+              >
+                Voltar
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
